@@ -1,65 +1,89 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const [wallet, setWallet] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter();
+
+  const isValidSolana = (addr: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
+
+  const handleAnalyze = () => {
+    setError("");
+    if (!wallet.trim()) {
+      setError("Please enter a wallet address");
+      return;
+    }
+    if (!isValidSolana(wallet.trim())) {
+      setError("Invalid Solana wallet address");
+      return;
+    }
+    router.push(`/analyze?wallet=${wallet.trim()}`);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen bg-[#0a0a0f] text-white flex flex-col items-center justify-center px-4">
+      {/* Background glow */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="relative z-10 max-w-2xl w-full text-center">
+        {/* Emoji + Title */}
+        <div className="text-6xl mb-6">🔥</div>
+        <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+          Portfolio Roast
+        </h1>
+        <p className="text-lg md:text-xl text-gray-400 mb-2">
+          Get your crypto portfolio brutally roasted by AI
+        </p>
+        <p className="text-sm text-gray-500 mb-10">
+          Find out your Degen Score, cringe trades, and what you should&apos;ve done instead
+        </p>
+
+        {/* Wallet Input */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-4">
+          <input
+            type="text"
+            placeholder="Paste your Solana wallet address..."
+            value={wallet}
+            onChange={(e) => setWallet(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleAnalyze()}
+            className="flex-1 px-5 py-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all text-base"
+          />
+          <button
+            onClick={handleAnalyze}
+            className="px-8 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 font-semibold text-base hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Roast Me 🔥
+          </button>
         </div>
-      </main>
-    </div>
+
+        {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
+
+        {/* Social proof */}
+        <p className="text-gray-600 text-sm mt-6">
+          🤡 12,847 wallets roasted so far
+        </p>
+
+        {/* Example scores */}
+        <div className="flex justify-center gap-4 mt-10 flex-wrap">
+          {[
+            { title: "Certified Bag Holder", score: 92, emoji: "💀" },
+            { title: "Paper Hands Legend", score: 67, emoji: "🧻" },
+            { title: "Smart Money Cosplayer", score: 45, emoji: "🎭" },
+          ].map((ex) => (
+            <div
+              key={ex.title}
+              className="px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm"
+            >
+              <span className="mr-2">{ex.emoji}</span>
+              <span className="text-gray-400">{ex.title}</span>
+              <span className="ml-2 text-purple-400 font-bold">{ex.score}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </main>
   );
 }
